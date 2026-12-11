@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-simulate:
+    runs-on: ubuntu-latest
+    env:
+      PDK_ROOT: ${{ github.workspace }}/.pdk
+      PDK_VERSION: 4a46946ab0872695328d26f5b1900f3173c2cfdb
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ngspice
+        run: sudo apt-get update && sudo apt-get install -y ngspice
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt ciel
+
+      - name: Cache SKY130
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PDK_ROOT }}
+          key: sky130-fd-pr-${{ env.PDK_VERSION }}
+
+      - name: Enable SKY130 primitives
+        run: make pdk PYTHON=python
+
+      - name: Unit tests
+        run: make test PYTHON=python
+
+      - name: Reduced SPICE flow
+        run: QUICK=1 make spice PYTHON=python
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spice-results
+          path: |
+            results/
+            docs/figures/
