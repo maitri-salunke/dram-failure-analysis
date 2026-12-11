@@ -1,0 +1,10 @@
+flow,tests,time_ms,yield_pct,escapes,shipped,dppm,dppm_upper95
+MATS+ only,MATS+ [solid],3.5,90.79,8787,9079,967838,984933
+March C-,March C- [solid],7.0,90.73,8581,9073,945773,962680
+March C- + 64 ms retention @ 85 C,March C- [solid] + Retention 64 ms @ 85 C,72.4,90.73,1708,9073,188251,195856
+March C- + 256 ms retention @ 85 C,March C- [solid] + Retention 256 ms @ 85 C,264.4,90.46,396,9046,43776,47510
+March C- + 1024 ms retention @ 25 C,March C- [solid] + Retention 1024 ms @ 25 C,1032.4,90.73,8553,9073,942687,959566
+"+ hammer 25k, logical neighbours",March C- [solid] + Retention 256 ms @ 85 C + Hammer 25k (logical),19005.0,90.44,266,9044,29412,32494
+"+ hammer 25k, physical, 1/4 rows","March C- [solid] + Retention 256 ms @ 85 C + Hammer 25k (physical, 1/4 rows)",4950.6,90.46,350,9046,38691,42209
+"+ hammer 25k, physical neighbours",March C- [solid] + Retention 256 ms @ 85 C + Hammer 25k (physical),19005.0,90.44,218,9044,24104,26907
+Full catalogue,"MATS+ [solid] + March C- [solid] + March C- [checker] + March C- [rowstripe] + March C- [colstripe] + March SS [solid] + Scan [checker] + Scan [colstripe] + Scan [rowstripe] + Retention 64 ms @ 85 C + Retention 96 ms @ 85 C + Retention 128 ms @ 85 C + Retention 192 ms @ 85 C + Retention 256 ms @ 85 C + Retention 384 ms @ 85 C + Retention 512 ms @ 85 C + Retention 1024 ms @ 25 C + Hammer 25k (logical) + Hammer 25k (physical) + Hammer 25k (physical, 1/4 rows)",44890.1,88.48,12,8848,1356,2197

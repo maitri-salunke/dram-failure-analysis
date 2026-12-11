@@ -1,0 +1,357 @@
+{
+  "dies": 10000,
+  "geometry": {
+    "subarrays": 16,
+    "rows_per_subarray": 512,
+    "cols": 1024,
+    "bits": 8388608
+  },
+  "retention_model": {
+    "source": "SPICE tail cells (retention_mc_cells.csv, 5 temperatures)",
+    "accel_per_10c": 2.054
+  },
+  "coverage_theory_mismatches": [],
+  "coverage": {
+    "MATS+ [solid]": {
+      "SAF": 100.0,
+      "TF": 50.0,
+      "CFin": 66.66666666666667,
+      "CFid": 30.0,
+      "CFst": 71.66666666666667,
+      "AF": 100.0,
+      "Bridge": 100.0
+    },
+    "March C- [solid]": {
+      "SAF": 100.0,
+      "TF": 100.0,
+      "CFin": 100.0,
+      "CFid": 100.0,
+      "CFst": 100.0,
+      "AF": 100.0,
+      "Bridge": 100.0
+    },
+    "March SS [solid]": {
+      "SAF": 100.0,
+      "TF": 100.0,
+      "CFin": 100.0,
+      "CFid": 100.0,
+      "CFst": 100.0,
+      "AF": 100.0,
+      "Bridge": 100.0
+    },
+    "Scan [solid]": {
+      "SAF": 100.0,
+      "TF": 50.0,
+      "CFin": 25.0,
+      "CFid": 10.0,
+      "CFst": 60.0,
+      "AF": 0.0,
+      "Bridge": 0.0
+    },
+    "Scan [checker]": {
+      "SAF": 100.0,
+      "TF": 45.0,
+      "CFin": 26.666666666666668,
+      "CFid": 16.666666666666668,
+      "CFst": 61.666666666666664,
+      "AF": 100.0,
+      "Bridge": 100.0
+    }
+  },
+  "efa_accuracy_pct": {
+    "single_cell": 87.4,
+    "coupling": 73.2,
+    "weak_retention": 100.0,
+    "row_hammer": 99.7,
+    "wl_open": 98.4,
+    "wl_short": 100.0,
+    "bl_short": 99.8,
+    "sense_amp": 100.0,
+    "row_decoder": 100.0,
+    "particle": 100.0
+  },
+  "efa_counts": {
+    "single_cell": 2371,
+    "coupling": 1129,
+    "weak_retention": 67461,
+    "row_hammer": 309,
+    "wl_open": 444,
+    "wl_short": 381,
+    "bl_short": 436,
+    "sense_amp": 413,
+    "row_decoder": 311,
+    "particle": 571
+  },
+  "efa_overall_pct": 99.2,
+  "efa_hard_defects_pct": 89.9,
+  "repair_yield": {
+    "1/0+0/exact": 0.0,
+    "1/2+2/exact": 77.67,
+    "1/4+4/exact": 97.33,
+    "1/4+4/greedy": 97.33,
+    "1/8+4/exact": 100.0,
+    "2/0+0/exact": 0.0,
+    "2/2+2/exact": 71.67,
+    "2/4+4/exact": 92.33,
+    "2/4+4/greedy": 92.33,
+    "2/8+4/exact": 100.0,
+    "4/0+0/exact": 0.0,
+    "4/2+2/exact": 52.0,
+    "4/4+4/exact": 85.83,
+    "4/4+4/greedy": 85.83,
+    "4/8+4/exact": 99.17,
+    "8/0+0/exact": 0.0,
+    "8/2+2/exact": 31.67,
+    "8/4+4/exact": 73.5,
+    "8/4+4/greedy": 73.5,
+    "8/8+4/exact": 97.17,
+    "12/0+0/exact": 0.0,
+    "12/2+2/exact": 22.0,
+    "12/4+4/exact": 66.17,
+    "12/4+4/greedy": 66.17,
+    "12/8+4/exact": 94.67,
+    "16/0+0/exact": 0.0,
+    "16/2+2/exact": 16.5,
+    "16/4+4/exact": 54.33,
+    "16/4+4/greedy": 54.33,
+    "16/8+4/exact": 89.33
+  },
+  "flows": {
+    "MATS+ only": {
+      "time_ms": 3.5,
+      "yield_pct": 90.79,
+      "escapes": 8787,
+      "dppm": 967838,
+      "dppm_upper95": 984933
+    },
+    "March C-": {
+      "time_ms": 7.0,
+      "yield_pct": 90.73,
+      "escapes": 8581,
+      "dppm": 945773,
+      "dppm_upper95": 962680
+    },
+    "March C- + 64 ms retention @ 85 C": {
+      "time_ms": 72.4,
+      "yield_pct": 90.73,
+      "escapes": 1708,
+      "dppm": 188251,
+      "dppm_upper95": 195856
+    },
+    "March C- + 256 ms retention @ 85 C": {
+      "time_ms": 264.4,
+      "yield_pct": 90.46,
+      "escapes": 396,
+      "dppm": 43776,
+      "dppm_upper95": 47510
+    },
+    "March C- + 1024 ms retention @ 25 C": {
+      "time_ms": 1032.4,
+      "yield_pct": 90.73,
+      "escapes": 8553,
+      "dppm": 942687,
+      "dppm_upper95": 959566
+    },
+    "+ hammer 25k, logical neighbours": {
+      "time_ms": 19005.0,
+      "yield_pct": 90.44,
+      "escapes": 266,
+      "dppm": 29412,
+      "dppm_upper95": 32494
+    },
+    "+ hammer 25k, physical, 1/4 rows": {
+      "time_ms": 4950.6,
+      "yield_pct": 90.46,
+      "escapes": 350,
+      "dppm": 38691,
+      "dppm_upper95": 42209
+    },
+    "+ hammer 25k, physical neighbours": {
+      "time_ms": 19005.0,
+      "yield_pct": 90.44,
+      "escapes": 218,
+      "dppm": 24104,
+      "dppm_upper95": 26907
+    },
+    "Full catalogue": {
+      "time_ms": 44890.1,
+      "yield_pct": 88.48,
+      "escapes": 12,
+      "dppm": 1356,
+      "dppm_upper95": 2197
+    }
+  },
+  "guardband": [
+    {
+      "pause_ms": 64,
+      "dppm": 171498,
+      "yield_pct": 90.73
+    },
+    {
+      "pause_ms": 96,
+      "dppm": 138228,
+      "yield_pct": 90.72
+    },
+    {
+      "pause_ms": 128,
+      "dppm": 102977,
+      "yield_pct": 90.7
+    },
+    {
+      "pause_ms": 192,
+      "dppm": 52091,
+      "yield_pct": 90.61
+    },
+    {
+      "pause_ms": 256,
+      "dppm": 24104,
+      "yield_pct": 90.44
+    },
+    {
+      "pause_ms": 384,
+      "dppm": 5800,
+      "yield_pct": 89.65
+    },
+    {
+      "pause_ms": 512,
+      "dppm": 1356,
+      "yield_pct": 88.48
+    }
+  ],
+  "greedy_flow": [
+    {
+      "tests": [],
+      "time_ms": 0,
+      "dppm": 990667
+    },
+    {
+      "tests": [
+        "Scan [checker]"
+      ],
+      "time_ms": 2.8,
+      "dppm": 967231
+    },
+    {
+      "tests": [
+        "Scan [checker]",
+        "Retention 64 ms @ 85 C"
+      ],
+      "time_ms": 68.2,
+      "dppm": 456186
+    },
+    {
+      "tests": [
+        "MATS+ [solid]",
+        "Scan [checker]",
+        "Retention 64 ms @ 85 C"
+      ],
+      "time_ms": 71.7,
+      "dppm": 275506
+    },
+    {
+      "tests": [
+        "MATS+ [solid]",
+        "March C- [solid]",
+        "Scan [checker]",
+        "Retention 64 ms @ 85 C"
+      ],
+      "time_ms": 78.8,
+      "dppm": 192265
+    },
+    {
+      "tests": [
+        "MATS+ [solid]",
+        "March C- [solid]",
+        "Scan [checker]",
+        "Retention 64 ms @ 85 C",
+        "Retention 192 ms @ 85 C"
+      ],
+      "time_ms": 272.2,
+      "dppm": 71534
+    },
+    {
+      "tests": [
+        "MATS+ [solid]",
+        "March C- [solid]",
+        "Scan [checker]",
+        "Retention 64 ms @ 85 C",
+        "Retention 192 ms @ 85 C",
+        "Retention 384 ms @ 85 C"
+      ],
+      "time_ms": 657.6,
+      "dppm": 23411
+    },
+    {
+      "tests": [
+        "MATS+ [solid]",
+        "March C- [solid]",
+        "Scan [checker]",
+        "Retention 64 ms @ 85 C",
+        "Retention 192 ms @ 85 C",
+        "Retention 384 ms @ 85 C",
+        "Retention 512 ms @ 85 C"
+      ],
+      "time_ms": 1171.0,
+      "dppm": 19534
+    },
+    {
+      "tests": [
+        "MATS+ [solid]",
+        "March C- [solid]",
+        "Scan [checker]",
+        "Retention 64 ms @ 85 C",
+        "Retention 192 ms @ 85 C",
+        "Retention 384 ms @ 85 C",
+        "Retention 512 ms @ 85 C",
+        "Hammer 25k (physical)"
+      ],
+      "time_ms": 19911.6,
+      "dppm": 1503
+    }
+  ],
+  "showcase_signatures": [
+    {
+      "shape": "col_pair",
+      "cause": "bl_short",
+      "cells": 1024,
+      "detail": "cols 308-309, subarray 8"
+    },
+    {
+      "shape": "sa_col",
+      "cause": "sense_amp",
+      "cells": 1024,
+      "detail": "col 666 in subarrays 4 and 5 (stripe 4)"
+    },
+    {
+      "shape": "row",
+      "cause": "wl_open",
+      "cells": 636,
+      "detail": "row 7644 from col 388"
+    },
+    {
+      "shape": "row_pair",
+      "cause": "wl_short",
+      "cells": 2048,
+      "detail": "rows 3528/3527"
+    },
+    {
+      "shape": "row_alias",
+      "cause": "row_decoder",
+      "cells": 2048,
+      "detail": "rows 7034/6778, logical address bit 8"
+    },
+    {
+      "shape": "cluster",
+      "cause": "particle",
+      "cells": 13,
+      "detail": "13 cells"
+    },
+    {
+      "shape": "cluster",
+      "cause": "particle",
+      "cells": 13,
+      "detail": "13 cells"
+    }
+  ],
+  "runtime_s": 2471
+}

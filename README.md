@@ -15,7 +15,9 @@ connects them:
    model with physical address scrambling, realistic fault injection, march
    tests validated against published coverage theory, fail-bit-map signature
    classification, redundancy allocation and test-flow optimisation. Weak
-   cells in Part 2 take their retention times from the Part 1 distribution.
+   cells in Part 2 use the temperature acceleration fitted to the Part 1
+   tail cells (SKY130 leaks far more than a DRAM process, so only the
+   acceleration, not the absolute retention time, carries over).
 
 Everything is simulated; no hardware or silicon measurements are involved.
 
@@ -36,8 +38,7 @@ flowchart LR
     B --> RP[redundancy<br/>allocation]
     RP --> TF[test-flow<br/>optimisation, DPPM]
   end
-  R -- "results/retention_mc.csv" --> F
-  SA -- "results/sa_offset_mc.csv" --> F
+  R -- "tail-cell temperature acceleration<br/>(results/retention_mc_cells.csv)" --> F
 ```
 
 ## Repository layout
@@ -228,9 +229,10 @@ integration (1.0 % apart).
   at 0 V for the whole interval.
 
 `results/retention_mc.csv` (`temp_c, retention_ms`; one row per simulated
-cell and temperature) is the distribution Part 2 samples weak cells from.
-`results/retention_mc_cells.csv` adds each cell's population label and
-sampling weight.
+cell and temperature) holds the distribution; `results/retention_mc_cells.csv`
+adds each cell's population label and sampling weight. Part 2 fits its
+weak-cell temperature acceleration to the tail cells in that file (2.05× per
+10 °C); their absolute retention times stay SKY130-specific.
 
 ### Shmoo: VDD vs tRCD
 
@@ -275,7 +277,132 @@ boundary about 1–2 ns to the right.
 
 ## Part 2 — Array test, EFA and repair
 
-_To be added._
+`make array` (or `python -m dramsim.run_all`) simulates **10,000 dies** and
+writes every table below to `results/` and every figure to `docs/figures/`
+(about 40 min on 8 cores; `--quick` runs 1,500 dies for CI).
+
+### Bank model
+
+One bank of **16 subarrays × 512 rows × 1,024 columns** (8.4 Mbit), open-bitline:
+each sense-amp stripe serves the subarrays above and below it, so cells
+alternate between true and anti (inverted) storage by subarray, and only the
+*charged* state can lose data. Logical row addresses are scrambled before the
+wordline drivers (within each 16-row block, bits 1–2 invert when bit 3 is set),
+so logically consecutive rows are not always physical neighbours.
+
+Faults are simulated one primitive at a time (one or two cells) against the
+actual sequence of reads and writes of each test, in the test's address order,
+with random power-up contents. Physical defects expand into primitives:
+
+| Root cause | How it shows up |
+|---|---|
+| Point defect | stuck-at or transition fault in one cell |
+| Neighbour leakage | inversion / idempotent / state coupling between adjacent cells |
+| Weak storage node | retention failure when charged, with variable retention time (VRT) |
+| Disturb-susceptible cell | flips when its physical neighbour rows exceed an activation dose |
+| Wordline open | cells beyond the break read a fixed value |
+| Wordline short / bitline short | wired-AND bridge between adjacent rows / columns |
+| Dead sense amplifier | one column fails in *both* subarrays of its stripe |
+| Row-decoder fault | a stuck address bit makes two rows alias |
+| Particle | a cluster of dead cells |
+
+Hard defects per bank follow a negative binomial (clustered) distribution;
+weak-retention and hammer-susceptible cells are Poisson. Densities are
+assumptions, listed in [docs/DESIGN.md](docs/DESIGN.md); the comparisons below
+matter more than the absolute values.
+
+### March tests against published coverage theory
+
+![Fault coverage](docs/figures/coverage.png)
+
+Guaranteed detection (whatever the power-up state) over randomly placed fault
+instances, both aggressor orders. The simulator reproduces the theory with
+**0 mismatches**: MATS+ (5N) catches every stuck-at and address fault but only
+half of the transition faults and part of the coupling faults; March C− (10N)
+and March SS (22N) catch every unlinked stuck-at, transition, coupling and
+address fault. A plain scan test catches row aliasing only with a checkerboard
+background, which is why data backgrounds matter.
+
+### Fail bit maps and root cause
+
+![Fail bit map](docs/figures/failmap_showcase.png)
+
+The classifier reads a fail bit map the way a product engineer does: shape in
+the physical array (single bit, row, column, cluster) and *which* tests fail.
+
+* a column failing in the same position on both sides of a stripe → sense amplifier;
+* two adjacent full columns → bitline short; two adjacent rows → wordline short;
+* two rows whose logical addresses differ in one bit → row decoder;
+* a row failing from some column onward → wordline open;
+* bits failing only after a hot pause → weak retention; only after hammering → row hammer;
+* single bits failing every data pattern → hard cell defect, otherwise coupling.
+
+![Confusion matrix](docs/figures/efa_confusion.png)
+
+On 2,000 dies, **99.2%** of detected defects get the right root cause, and
+every line, cluster, retention and hammer signature is at 98–100%. The hard
+part is single bits: hard cell defects are recognised 87% of the time and
+coupling faults 73%, because a bit map alone often cannot tell them apart.
+That is where physical failure analysis (or a targeted neighbourhood test)
+takes over.
+
+### Redundancy repair
+
+![Repair yield](docs/figures/repair_yield.png)
+
+Must-repair analysis followed by an exact branch-and-bound allocation (checked
+against brute force in the tests), with spare rows and columns per subarray.
+Without redundancy no die ships, since every die has some weak cells. At 4 hard
+defects per bank, 4 + 4 spares ship **85.8%** of dies and 8 + 4 spares
+**99.2%**; at 16 defects per bank the same spares ship 54% and 89%. On these
+sparse fail maps the greedy "fullest line first" allocator matched the exact
+one; `tests/test_dramsim_analysis.py` holds a small fail pattern it cannot
+repair while the exact search can.
+
+### Test flow: tester time vs escapes
+
+![Flow trade-off](docs/figures/flow_pareto.png)
+
+| Flow (per bank) | Tester time | Yield | Escapes (DPPM) |
+|---|---|---|---|
+| MATS+ only | 3.5 ms | 90.8% | 967,838 |
+| March C− | 7.0 ms | 90.7% | 945,773 |
+| March C− + 64 ms retention at 85 °C | 72 ms | 90.7% | 188,251 |
+| March C− + 256 ms retention at 85 °C | 264 ms | 90.5% | 43,776 |
+| March C− + 1,024 ms retention at **25 °C** | 1,032 ms | 90.7% | 942,687 |
+| + hammer 25k, logical neighbours | 19.0 s | 90.4% | 29,412 |
+| + hammer 25k, physical neighbours, 1/4 of rows | 5.0 s | 90.5% | 38,691 |
+| + hammer 25k, physical neighbours | 19.0 s | 90.4% | 24,104 |
+| Full catalogue (incl. 512 ms retention) | 44.9 s | 88.5% | 1,356 |
+
+What the table says:
+
+* **Retention must be screened hot.** A 1 s pause at 25 °C equals about 14 ms
+  at 85 °C (retention roughly halves every 10 °C; the SPICE tail cells give
+  2.05× per 10 °C) and finds almost nothing.
+* **A pause equal to the refresh window is not enough.** VRT cells caught in
+  their good state slip through; the guardband sweep below shows escapes
+  falling from 171k to 1.4k DPPM as the 85 °C pause grows from 64 to 512 ms,
+  while yield drops from 90.7% to 88.5% because more marginal cells use up
+  spares.
+* **Row-hammer tests must undo the address scramble.** Hammering logical
+  neighbours leaves 22% more escapes than hammering physical ones at the same
+  tester time; sampling a quarter of the rows saves 74% of the time but
+  leaves 60% more escapes.
+* A greedy search (most escapes removed per ms) reached 1,503 DPPM in
+  19.9 s, close to the full catalogue's 1,356 DPPM in less than half the time.
+
+![Retention guardband](docs/figures/retention_guardband.png)
+
+### Limits of Part 2
+
+* Absolute DPPM depends on the assumed weak-cell, VRT and defect densities;
+  real parts also have on-die ECC and in-field refresh and hammer mitigation,
+  which are not modelled. Compare flows, not absolute numbers.
+* Faults are unlinked and simulated independently; linked faults, neighbourhood
+  pattern-sensitive faults and timing-dependent faults are out of scope.
+* Tester time is a single-bank estimate from DDR4-3200-like timings; real
+  testers run many devices and banks in parallel.
 
 ## References
 

@@ -198,3 +198,30 @@ n-device that discharges BLB, a '0' lowers it).
   files.
 * Monte Carlo reproducibility: `.option seed=N` fixes the mismatch draws; the
   same seed at every temperature gives the same cells at every temperature.
+
+## Part 2 — Array model assumptions
+
+| Parameter | Value | Note |
+|---|---|---|
+| Bank | 16 subarrays × 512 rows × 1,024 columns | open bitline; odd subarrays store inverted data |
+| Row scramble | bits 1–2 inverted when bit 3 is set | self-inverse; about half of logical neighbour pairs are not physical neighbours inside affected blocks |
+| Hard defects per bank | negative binomial, mean 3, α = 2 | mix: single cell 40%, coupling 18%, particle 10%, WL open 7%, BL short 7%, sense amp 7%, WL short 6%, row decoder 5% |
+| Weak-retention cells | Poisson, mean 60 per bank | lognormal at 85 °C, median 400 ms, σ(ln) = 1.1 |
+| Temperature acceleration | 2.05× per 10 °C | fitted to the SPICE tail cells (`results/retention_mc_cells.csv`) |
+| VRT | 15% of weak cells; seen in the good state on the tester half the time | good-state factor lognormal, median 3×, σ(ln) = 0.5 |
+| Hammer-susceptible cells | Poisson, mean 25 per bank | flip dose lognormal, median 120k, σ(ln) = 0.35 (sum over both neighbours) |
+| Field conditions | 85 °C, 64 ms refresh; effective hammer dose 40k | a defect "escapes" if it would fail under these and was neither found nor replaced |
+| Spares | 4 rows + 4 columns per subarray (default) | repair is per subarray |
+| Tester timing | tRC 45.75 ns, tCCD 2.5 ns, x8 BL8 | one bank, row-by-row passes |
+
+Why the absolute retention median is assumed rather than taken from SPICE:
+SKY130 junctions leak about 100× more than a DRAM storage junction, so the
+SPICE tail sits at ~24 ms at 85 °C. Only the temperature dependence carries
+over; the 400 ms median puts a few cells per bank under the 64 ms refresh
+window, the regime a retention screen and repair are designed for.
+
+Fault simulation is exact for unlinked faults: each primitive is evaluated
+against the full operation sequence of a test in address order, with random
+power-up contents. Results for stateless primitives are memoised by
+(fault type, parameters, data-background bits, address order), which is what
+makes 10,000 dies × 20 tests tractable.
