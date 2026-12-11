@@ -1,0 +1,22 @@
+{
+  "instances": 1000,
+  "seed": 20241,
+  "offset_mean_mv": -0.2909766000000001,
+  "offset_sigma_mv": 10.933020577750046,
+  "offset_sigma_ci95_mv": [
+    10.473968726724065,
+    11.43446747398211
+  ],
+  "offset_min_mv": -33.105500000000006,
+  "offset_max_mv": 40.8398,
+  "shapiro_wilk_p": 0.17760804351646442,
+  "sense_nmos_vt_sigma_mv_at_100nA_per_sq": 11.641438579784658,
+  "sense_nmos_vt_sigma_mv_at_1uA_per_sq": 8.844129601325635,
+  "pelgrom_prediction_sigma_mv": 12.50748802958007,
+  "fail_target_per_read": 1e-09,
+  "sense_limit_mv": 65.86512411645262,
+  "fail_prob_nominal_read1": 1.6367877010574427e-69,
+  "fail_prob_nominal_read0": 3.5146824204371196e-36,
+  "nominal_margin_sigmas_read1": 17.583885005324206,
+  "nominal_margin_sigmas_read0": 12.504780579872943
+}
