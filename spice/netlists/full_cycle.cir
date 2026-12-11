@@ -1,0 +1,70 @@
+* Three back-to-back row cycles on one cell:
+*   cycle 0  ACT, sense, READ  (cell holds '1'), restore, PRE
+*   cycle 1  ACT, sense, WRITE '0' through the column path, PRE
+*   cycle 2  ACT, sense, READ  (expects '0'), restore, PRE
+.include run.inc
+.include params.inc
+.include column.sub
+
+XCOL sn bl blb lio liob wl wloff bleq san sapb csl liopreb wd wdb vdd vblp vplate vbb dram_column
+
+VVDD vdd 0 {VDD}
+VVBLP vblp 0 {VBLP}
+VVPL vplate 0 {VPLATE}
+VVBB vbb 0 {VBB}
+VWLOFF wloff 0 {VNWL}
+
+.param TC={TRAS+TRP}
+.param A0={TWL}
+.param A1={TWL+TC}
+.param A2={TWL+2*TC}
+.param TEND={TWL+3*TC}
+
+VWL wl 0 PWL(0 {VNWL}
++ {A0} {VNWL} {A0+TWLR} {VPP} {A0+TRAS} {VPP} {A0+TRAS+TWLR} {VNWL}
++ {A1} {VNWL} {A1+TWLR} {VPP} {A1+TRAS} {VPP} {A1+TRAS+TWLR} {VNWL}
++ {A2} {VNWL} {A2+TWLR} {VPP} {A2+TRAS} {VPP} {A2+TRAS+TWLR} {VNWL})
+VEQ bleq 0 PWL(0 {VDD} {TEQOFF} {VDD} {TEQOFF+0.2n} 0
++ {A0+TRAS+TWLR+1n} 0 {A0+TRAS+TWLR+1.2n} {VDD} {A1-1n} {VDD} {A1-0.8n} 0
++ {A1+TRAS+TWLR+1n} 0 {A1+TRAS+TWLR+1.2n} {VDD} {A2-1n} {VDD} {A2-0.8n} 0
++ {A2+TRAS+TWLR+1n} 0 {A2+TRAS+TWLR+1.2n} {VDD})
+VSAN san 0 PWL(0 0
++ {A0+TSEN} 0 {A0+TSEN+0.2n} {VDD} {A0+TRAS+TWLR+0.5n} {VDD} {A0+TRAS+TWLR+0.7n} 0
++ {A1+TSEN} 0 {A1+TSEN+0.2n} {VDD} {A1+TRAS+TWLR+0.5n} {VDD} {A1+TRAS+TWLR+0.7n} 0
++ {A2+TSEN} 0 {A2+TSEN+0.2n} {VDD} {A2+TRAS+TWLR+0.5n} {VDD} {A2+TRAS+TWLR+0.7n} 0)
+VSAP sapb 0 PWL(0 {VDD}
++ {A0+TSEN+TSEP} {VDD} {A0+TSEN+TSEP+0.2n} 0 {A0+TRAS+TWLR+0.5n} 0 {A0+TRAS+TWLR+0.7n} {VDD}
++ {A1+TSEN+TSEP} {VDD} {A1+TSEN+TSEP+0.2n} 0 {A1+TRAS+TWLR+0.5n} 0 {A1+TRAS+TWLR+0.7n} {VDD}
++ {A2+TSEN+TSEP} {VDD} {A2+TSEN+TSEP+0.2n} 0 {A2+TRAS+TWLR+0.5n} 0 {A2+TRAS+TWLR+0.7n} {VDD})
+VCSL csl 0 PWL(0 0
++ {A0+TRCD} 0 {A0+TRCD+0.2n} {VDD} {A0+TRCD+TCSL} {VDD} {A0+TRCD+TCSL+0.2n} 0
++ {A1+TRCD} 0 {A1+TRCD+0.2n} {VDD} {A1+TRCD+TCSL} {VDD} {A1+TRCD+TCSL+0.2n} 0
++ {A2+TRCD} 0 {A2+TRCD+0.2n} {VDD} {A2+TRCD+TCSL} {VDD} {A2+TRCD+TCSL+0.2n} 0)
+VLIOP liopreb 0 PWL(0 0
++ {A0+TRCD-0.3n} 0 {A0+TRCD-0.1n} {VDD} {A0+TRCD+TCSL+0.4n} {VDD} {A0+TRCD+TCSL+0.6n} 0
++ {A1+TRCD-0.3n} 0 {A1+TRCD-0.1n} {VDD} {A1+TRCD+TCSL+0.4n} {VDD} {A1+TRCD+TCSL+0.6n} 0
++ {A2+TRCD-0.3n} 0 {A2+TRCD-0.1n} {VDD} {A2+TRCD+TCSL+0.4n} {VDD} {A2+TRCD+TCSL+0.6n} 0)
+* write driver active only during cycle 1's column-select pulse (writes '0')
+VWD wd 0 0
+VWDB wdb 0 PWL(0 0 {A1+TRCD-0.2n} 0 {A1+TRCD} {VDD} {A1+TRCD+TCSL} {VDD} {A1+TRCD+TCSL+0.2n} 0)
+
+.ic v(sn)={VCELL0} v(bl)={VBLP} v(blb)={VBLP} v(lio)={VDD} v(liob)={VDD}
+
+.tran 20p {TEND}
+
+.control
+run
+wrdata waves v(wl) v(bleq) v(san) v(sapb) v(csl) v(bl) v(blb) v(sn) v(lio) v(liob)
+.endc
+
+.meas tran dv_sense0 FIND par('v(bl)-v(blb)') AT={A0+TSEN}
+.meas tran dv_lio0 FIND par('v(lio)-v(liob)') AT={A0+TRCD+TCSL}
+.meas tran vsn_restore0 FIND v(sn) AT={A0+TRAS+TWLR}
+.meas tran vsn_write1 FIND v(sn) AT={A1+TRAS+TWLR}
+.meas tran dv_sense2 FIND par('v(bl)-v(blb)') AT={A2+TSEN}
+.meas tran dv_lio2 FIND par('v(lio)-v(liob)') AT={A2+TRCD+TCSL}
+* sense-amplifier development time: |BL-BLB| from signal to 90 % of VDD
+.meas tran t_sense0 TRIG v(san) VAL={VDD/2} RISE=1 TARG par('v(bl)-v(blb)') VAL={0.9*VDD} RISE=1
+* precharge: time from wordline fall until |BL-BLB| < 10 mV
+.meas tran t_eq0 TRIG v(wl) VAL={VPP/2} FALL=1 TARG par('abs(v(bl)-v(blb))') VAL=0.01 FALL=1
+.end

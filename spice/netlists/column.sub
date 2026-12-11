@@ -1,0 +1,73 @@
+* 1T1C DRAM column: one storage cell on BL, reference bitline BLB,
+* precharge/equalize, cross-coupled latch sense amplifier with separate
+* n-latch (NSET) and p-latch (PSET) drivers, column select onto local I/O.
+*
+*            WL                         EQ            SAN / SAPB        CSL
+*   SN --||--+-- BL(RC x4) ---------+---[EQ]---+---[ SA latch ]---+---[CSL]--- LIO
+*   Cs       acc                    |          |                  |
+*   plate                 BLB(RC x4)+---[EQ]---+------------------+---[CSL]--- LIOB
+*
+* Ports
+*   sn   storage node (exposed for probing)
+*   bl blb       bitline pair at the sense amplifier end
+*   lio liob     local I/O pair
+*   wl wloff bleq san sapb csl liopreb wd wdb   control inputs (wloff = unselected WL level)
+*   vdd vblp vplate vbb                 supplies
+.subckt dram_column sn bl blb lio liob wl wloff bleq san sapb csl liopreb wd wdb vdd vblp vplate vbb
+* ---------------------------------------------------------------- cell
+* Thick-oxide access transistor (tolerates the boosted VPP wordline).
+* Storage-node junction geometry = drain diffusion of a minimum-width device.
+XACC sn wl blc vbb sky130_fd_pr__nfet_g5v0d10v5 l={LACC} w={WACC}
++ ad={WACC*0.29} pd={2*(WACC+0.29)} as={WACC*0.29} ps={2*(WACC+0.29)}
+CS sn vplate {CS}
+* ---------------------------------------------------------------- bitlines
+* The accessed cell sits at the far end of BL (worst-case RC).
+RBL1 blc b1 {RBL/4}
+CBL1 b1 0 {CBL/4}
+RBL2 b1 b2 {RBL/4}
+CBL2 b2 0 {CBL/4}
+RBL3 b2 b3 {RBL/4}
+CBL3 b3 0 {CBL/4}
+RBL4 b3 bl {RBL/4}
+CBL4 bl 0 {CBL/4}
+RBR1 blbc c1 {RBL/4}
+CBR1 c1 0 {CBL/4}
+RBR2 c1 c2 {RBL/4}
+CBR2 c2 0 {CBL/4}
+RBR3 c2 c3 {RBL/4}
+CBR3 c3 0 {CBL/4}
+RBR4 c3 blb {RBL/4}
+CBR4 blb 0 {CBL/4}
+* Reference side: an unselected cell on BLB keeps the two bitlines' junction
+* loading symmetric; its wordline stays at the standby level.
+XREF snr wloff blbc vbb sky130_fd_pr__nfet_g5v0d10v5 l={LACC} w={WACC}
++ ad={WACC*0.29} pd={2*(WACC+0.29)} as={WACC*0.29} ps={2*(WACC+0.29)}
+CSR snr vplate {CS}
+* ---------------------------------------------------------------- precharge / equalize
+XEQ0 bl bleq blb 0 sky130_fd_pr__nfet_01v8 l={LEQ} w={WEQ}
+XEQ1 bl bleq vblp 0 sky130_fd_pr__nfet_01v8 l={LEQ} w={WEQ}
+XEQ2 blb bleq vblp 0 sky130_fd_pr__nfet_01v8 l={LEQ} w={WEQ}
+XEQN nset bleq vblp 0 sky130_fd_pr__nfet_01v8 l={LEQ} w={2*WEQ}
+XEQP pset bleq vblp 0 sky130_fd_pr__nfet_01v8 l={LEQ} w={2*WEQ}
+* ---------------------------------------------------------------- sense amplifier
+* n-latch
+XSN1 bl blb nset 0 sky130_fd_pr__nfet_01v8 l={LSN} w={WSN}
+XSN2 blb bl nset 0 sky130_fd_pr__nfet_01v8 l={LSN} w={WSN}
+* p-latch
+XSP1 bl blb pset vdd sky130_fd_pr__pfet_01v8 l={LSP} w={WSP}
+XSP2 blb bl pset vdd sky130_fd_pr__pfet_01v8 l={LSP} w={WSP}
+* latch drivers (one column's share of the stripe drivers)
+XDN nset san 0 0 sky130_fd_pr__nfet_01v8 l=0.15 w=1.0
+XDP pset sapb vdd vdd sky130_fd_pr__pfet_01v8 l=0.15 w=2.0
+* ---------------------------------------------------------------- column path
+XCS1 bl csl lio 0 sky130_fd_pr__nfet_01v8 l={LCSL} w={WCSL}
+XCS2 blb csl liob 0 sky130_fd_pr__nfet_01v8 l={LCSL} w={WCSL}
+CLIO lio 0 {CLIO}
+CLIOB liob 0 {CLIO}
+* LIO precharge to VDD
+XLP1 lio liopreb vdd vdd sky130_fd_pr__pfet_01v8 l=0.15 w=1.0
+XLP2 liob liopreb vdd vdd sky130_fd_pr__pfet_01v8 l=0.15 w=1.0
+* write driver: wd=1 writes a '1' (pulls LIOB low), wdb=1 writes a '0'
+XWD1 liob wd 0 0 sky130_fd_pr__nfet_01v8 l=0.15 w=4.0
+XWD0 lio wdb 0 0 sky130_fd_pr__nfet_01v8 l=0.15 w=4.0
+.ends dram_column

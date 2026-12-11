@@ -1,0 +1,42 @@
+* One activate -> sense -> column read -> restore -> precharge cycle.
+* Expects run.inc (model library, temperature, options) and params.inc
+* (a copy of defaults.inc with any overrides) in the working directory.
+.include run.inc
+.include params.inc
+.include column.sub
+
+XCOL sn bl blb lio liob wl wloff bleq san sapb csl liopreb wd wdb vdd vblp vplate vbb dram_column
+
+VVDD vdd 0 {VDD}
+VVBLP vblp 0 {VBLP}
+VVPL vplate 0 {VPLATE}
+VVBB vbb 0 {VBB}
+VWLOFF wloff 0 {VNWL}
+
+.param TCLOSE={TWL+TRAS}
+.param TPRE={TCLOSE+TWLR+0.5n}
+.param TEND={TCLOSE+TRP}
+
+VWL wl 0 PWL(0 {VNWL} {TWL} {VNWL} {TWL+TWLR} {VPP} {TCLOSE} {VPP} {TCLOSE+TWLR} {VNWL})
+VEQ bleq 0 PWL(0 {VDD} {TEQOFF} {VDD} {TEQOFF+0.2n} 0 {TPRE+0.5n} 0 {TPRE+0.7n} {VDD})
+VSAN san 0 PWL(0 0 {TWL+TSEN} 0 {TWL+TSEN+0.2n} {VDD} {TPRE} {VDD} {TPRE+0.2n} 0)
+VSAP sapb 0 PWL(0 {VDD} {TWL+TSEN+TSEP} {VDD} {TWL+TSEN+TSEP+0.2n} 0 {TPRE} 0 {TPRE+0.2n} {VDD})
+VCSL csl 0 PWL(0 0 {TWL+TRCD} 0 {TWL+TRCD+0.2n} {VDD} {TWL+TRCD+TCSL} {VDD} {TWL+TRCD+TCSL+0.2n} 0)
+VLIOP liopreb 0 PWL(0 0 {TWL+TRCD-0.3n} 0 {TWL+TRCD-0.1n} {VDD} {TWL+TRCD+TCSL+0.4n} {VDD} {TWL+TRCD+TCSL+0.6n} 0)
+VWD wd 0 0
+VWDB wdb 0 0
+
+.ic v(sn)={VCELL0} v(bl)={VBLP} v(blb)={VBLP} v(lio)={VDD} v(liob)={VDD}
+
+.tran 10p {TEND}
+
+* signal at the sense-amplifier input when the n-latch fires
+.meas tran dv_sense FIND par('v(bl)-v(blb)') AT={TWL+TSEN}
+* data presented on the local I/O pair at the end of the column-select pulse
+.meas tran dv_lio FIND par('v(lio)-v(liob)') AT={TWL+TRCD+TCSL}
+* cell level when the wordline closes (restore quality)
+.meas tran v_restore FIND v(sn) AT={TCLOSE+TWLR}
+* bitline pair after tRP (equalisation residue for the next activate)
+.meas tran dv_pre FIND par('v(bl)-v(blb)') AT={TEND-20p}
+.meas tran v_blpre FIND v(bl) AT={TEND-20p}
+.end
