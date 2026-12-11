@@ -17,7 +17,7 @@ LIB          := build/sky130_dram.lib
 
 export JOBS QUICK
 
-.PHONY: all pdk lib spice array test devices waveforms charge-share docker clean
+.PHONY: all pdk lib spice array test devices waveforms charge-share sa-offset retention shmoo docker clean
 
 all: spice array
 
@@ -33,7 +33,9 @@ lib: $(LIB)
 $(LIB): spice/lib/mklib.sh
 	bash spice/lib/mklib.sh "$(PDK_ROOT)" $@
 
-spice: devices waveforms charge-share
+# Order matters: the SA Monte Carlo reads the charge-sharing result, and the
+# retention analysis reads both (sensing limit, transfer ratio, restore level).
+spice: devices waveforms charge-share sa-offset retention shmoo
 
 devices: $(LIB)
 	$(PYTHON) -m dramcell.devices
@@ -44,6 +46,17 @@ waveforms: $(LIB)
 charge-share: $(LIB)
 	bash spice/scripts/sweep_charge_share.sh results
 	$(PYTHON) -m dramcell.charge_share
+
+sa-offset: charge-share
+	$(PYTHON) -m dramcell.sa_offset
+
+retention: waveforms charge-share sa-offset
+	$(PYTHON) -m dramcell.retention
+
+shmoo: $(LIB)
+	bash spice/scripts/shmoo.sh tt 25 results/shmoo_tt_25.csv
+	bash spice/scripts/shmoo.sh ss 85 results/shmoo_ss_85.csv
+	$(PYTHON) -m dramcell.shmoo
 
 array:
 	$(PYTHON) -m dramsim.run_all

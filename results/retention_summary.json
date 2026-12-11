@@ -1,0 +1,76 @@
+{
+  "cells_main": 2000,
+  "cells_tail": 500,
+  "p_tail_assumed": 0.001,
+  "sense_window": {
+    "transfer_ratio": 0.1823525925025644,
+    "coupling_offset_v": 0.027537960000000007,
+    "required_signal_v": 0.08486512411645263,
+    "v_start1": 1.7612,
+    "v_start0": -0.072805,
+    "v_min1": 1.2143753720729056,
+    "v_max0": 0.283594811711427
+  },
+  "per_temperature": {
+    "25": {
+      "main_median_ms": 161360.2531502828,
+      "main_min_ms": 39000.1233910772,
+      "tail_median_ms": 1966.2549253078312,
+      "store1_limited_fraction": 1.0,
+      "fail_fraction_64ms": 2e-06,
+      "fail_fraction_32ms": 0.0
+    },
+    "45": {
+      "main_median_ms": 12379.293921497887,
+      "main_min_ms": 5744.858966043596,
+      "tail_median_ms": 401.5152473183036,
+      "store1_limited_fraction": 1.0,
+      "fail_fraction_64ms": 9.999999999999998e-05,
+      "fail_fraction_32ms": 3.0000000000000008e-05
+    },
+    "65": {
+      "main_median_ms": 1141.2035945108066,
+      "main_min_ms": 799.1619912348386,
+      "tail_median_ms": 94.68046072593577,
+      "store1_limited_fraction": 1.0,
+      "fail_fraction_64ms": 0.00038600000000000006,
+      "fail_fraction_32ms": 0.0002
+    },
+    "85": {
+      "main_median_ms": 131.39079988974157,
+      "main_min_ms": 112.21509012366887,
+      "tail_median_ms": 24.274349246684178,
+      "store1_limited_fraction": 1.0,
+      "fail_fraction_64ms": 0.0008640000000000002,
+      "fail_fraction_32ms": 0.000606
+    },
+    "95": {
+      "main_median_ms": 48.290195790258075,
+      "main_min_ms": 43.44716304136407,
+      "tail_median_ms": 12.450569098281013,
+      "store1_limited_fraction": 1.0,
+      "fail_fraction_64ms": 1.0,
+      "fail_fraction_32ms": 0.0009120000000000003
+    }
+  },
+  "activation_energy_main_ev": 1.0985572415921165,
+  "activation_energy_tail_ev": 0.6826018683265033,
+  "main_median_ratio_85_to_95": 2.720858711371138,
+  "tail_median_ratio_85_to_95": 1.9496578072110464,
+  "bitline_disturb_85c": {
+    "main_median_ms": 118.6046668352532,
+    "main_p01_ms": 51.094930594024284,
+    "main_min_ms": 23.683807053472833,
+    "fail_fraction_64ms": 0.029870999999999995,
+    "sigma_ln_main": 0.20780643815272903,
+    "sigma_ln_main_standby": 0.014894863795798513
+  },
+  "nominal_cell_85c_ode_ms": {
+    "t1_ms": 131.33980723748613,
+    "t0_ms": 10000000.0
+  },
+  "nominal_cell_85c_transient_ms": {
+    "t1_ms": 132.58700000000002,
+    "t0_ms": NaN
+  }
+}
