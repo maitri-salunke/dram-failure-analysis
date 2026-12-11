@@ -1,0 +1,11 @@
+{
+  "signal_nominal_spice_1_mv": 191.954,
+  "signal_nominal_spice_0_mv": -137.006,
+  "half_signal_nominal_mv": 164.48000000000002,
+  "analytical_nominal_mv": 171.42857142857142,
+  "max_abs_rel_error_half_signal": 0.043232638888888855,
+  "wl_coupling_offset_mv_mean": 27.537960000000005,
+  "fitted_effective_cbl_ff": 89.67762906753707,
+  "vpp_for_full_write_v": 3.1,
+  "written_level_at_vpp_3v3": 1.76109
+}

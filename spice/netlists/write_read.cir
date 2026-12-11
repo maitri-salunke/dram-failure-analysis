@@ -1,0 +1,52 @@
+* Write a '1' into a cell that holds '0', then read it back on the next
+* activate.  Used to show why the wordline must be boosted above VDD + Vt:
+* the written level is limited to about VPP - Vt(body-biased access device).
+.include run.inc
+.include params.inc
+.include column.sub
+
+XCOL sn bl blb lio liob wl wloff bleq san sapb csl liopreb wd wdb vdd vblp vplate vbb dram_column
+
+VVDD vdd 0 {VDD}
+VVBLP vblp 0 {VBLP}
+VVPL vplate 0 {VPLATE}
+VVBB vbb 0 {VBB}
+VWLOFF wloff 0 {VNWL}
+
+.param TC={TRAS+TRP}
+.param A0={TWL}
+.param A1={TWL+TC}
+.param TEND={TWL+2*TC}
+
+VWL wl 0 PWL(0 {VNWL}
++ {A0} {VNWL} {A0+TWLR} {VPP} {A0+TRAS} {VPP} {A0+TRAS+TWLR} {VNWL}
++ {A1} {VNWL} {A1+TWLR} {VPP} {A1+TRAS} {VPP} {A1+TRAS+TWLR} {VNWL})
+VEQ bleq 0 PWL(0 {VDD} {TEQOFF} {VDD} {TEQOFF+0.2n} 0
++ {A0+TRAS+TWLR+1n} 0 {A0+TRAS+TWLR+1.2n} {VDD} {A1-1n} {VDD} {A1-0.8n} 0
++ {A1+TRAS+TWLR+1n} 0 {A1+TRAS+TWLR+1.2n} {VDD})
+VSAN san 0 PWL(0 0
++ {A0+TSEN} 0 {A0+TSEN+0.2n} {VDD} {A0+TRAS+TWLR+0.5n} {VDD} {A0+TRAS+TWLR+0.7n} 0
++ {A1+TSEN} 0 {A1+TSEN+0.2n} {VDD} {A1+TRAS+TWLR+0.5n} {VDD} {A1+TRAS+TWLR+0.7n} 0)
+VSAP sapb 0 PWL(0 {VDD}
++ {A0+TSEN+TSEP} {VDD} {A0+TSEN+TSEP+0.2n} 0 {A0+TRAS+TWLR+0.5n} 0 {A0+TRAS+TWLR+0.7n} {VDD}
++ {A1+TSEN+TSEP} {VDD} {A1+TSEN+TSEP+0.2n} 0 {A1+TRAS+TWLR+0.5n} 0 {A1+TRAS+TWLR+0.7n} {VDD})
+VCSL csl 0 PWL(0 0
++ {A0+TRCD} 0 {A0+TRCD+0.2n} {VDD} {A0+TRCD+TCSL} {VDD} {A0+TRCD+TCSL+0.2n} 0
++ {A1+TRCD} 0 {A1+TRCD+0.2n} {VDD} {A1+TRCD+TCSL} {VDD} {A1+TRCD+TCSL+0.2n} 0)
+VLIOP liopreb 0 PWL(0 0
++ {A0+TRCD-0.3n} 0 {A0+TRCD-0.1n} {VDD} {A0+TRCD+TCSL+0.4n} {VDD} {A0+TRCD+TCSL+0.6n} 0
++ {A1+TRCD-0.3n} 0 {A1+TRCD-0.1n} {VDD} {A1+TRCD+TCSL+0.4n} {VDD} {A1+TRCD+TCSL+0.6n} 0)
+* write driver active during cycle 0's column-select pulse (writes '1')
+VWD wd 0 PWL(0 0 {A0+TRCD-0.2n} 0 {A0+TRCD} {VDD} {A0+TRCD+TCSL} {VDD} {A0+TRCD+TCSL+0.2n} 0)
+VWDB wdb 0 0
+
+.ic v(sn)=0 v(bl)={VBLP} v(blb)={VBLP} v(lio)={VDD} v(liob)={VDD}
+
+.tran 50p {TEND}
+
+
+* storage-node level written through the column path (at wordline close)
+.meas tran v_written FIND v(sn) AT={A0+TRAS+TWLR}
+* signal it develops on the next activate
+.meas tran dv_sense FIND par('v(bl)-v(blb)') AT={A1+TSEN}
+.end

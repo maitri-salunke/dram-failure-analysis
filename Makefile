@@ -17,7 +17,7 @@ LIB          := build/sky130_dram.lib
 
 export JOBS QUICK
 
-.PHONY: all pdk lib spice array test devices waveforms docker clean
+.PHONY: all pdk lib spice array test devices waveforms charge-share docker clean
 
 all: spice array
 
@@ -33,13 +33,17 @@ lib: $(LIB)
 $(LIB): spice/lib/mklib.sh
 	bash spice/lib/mklib.sh "$(PDK_ROOT)" $@
 
-spice: devices waveforms
+spice: devices waveforms charge-share
 
 devices: $(LIB)
 	$(PYTHON) -m dramcell.devices
 
 waveforms: $(LIB)
 	$(PYTHON) -m dramcell.waveforms
+
+charge-share: $(LIB)
+	bash spice/scripts/sweep_charge_share.sh results
+	$(PYTHON) -m dramcell.charge_share
 
 array:
 	$(PYTHON) -m dramsim.run_all

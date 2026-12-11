@@ -28,7 +28,7 @@ VWDB wdb 0 0
 
 .ic v(sn)={VCELL0} v(bl)={VBLP} v(blb)={VBLP} v(lio)={VDD} v(liob)={VDD}
 
-.tran 10p {TEND}
+.tran 50p {TEND}
 
 * signal at the sense-amplifier input when the n-latch fires
 .meas tran dv_sense FIND par('v(bl)-v(blb)') AT={TWL+TSEN}
